@@ -11,9 +11,16 @@ button{cursor:pointer}button:hover{background:#E4F0EA}button:disabled{opacity:.5
 table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:8px;border-bottom:1px solid #DDD8CC;font-variant-numeric:tabular-nums}
 .late{color:#A3292B;background:#FBE9E7}.wait{color:#8A5300;background:#FBEFD5}.ok{color:#1F5C46;background:#E4F0EA}.tag{display:inline-block;padding:2px 8px;border-radius:8px}
 small,.muted{color:#5C645F}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}header h1,header p{margin:0}
+nav{display:flex;flex-wrap:wrap;gap:8px;border-bottom:1px solid #DDD8CC;padding-bottom:8px}
+nav a{display:flex;align-items:center;min-height:44px;padding:0 16px;border-radius:8px;color:#1C2321;text-decoration:none}nav a:hover{background:#E4F0EA}nav a[aria-current]{background:#1F5C46;color:#fff}
+section{padding:24px;scroll-margin-top:200px}h3{margin:16px 0 8px}th{font-size:14px;color:#5C645F}summary{cursor:pointer;min-height:44px}a{color:#1F5C46}[hidden]{display:none}
+#board>h2{font-size:40px;line-height:1.2}
+@media(max-width:600px){section{padding:16px}#board>h2{font-size:28px}}
 </style></head><body><main>
-<p class="muted">Browser demo with a fictional estate. Data stays in this browser. <button id="reset">Reset demo</button></p>
-<h1>Unstuck</h1><p>Estate of Margaret Ellison, Los Angeles County. What is holding it up, and who acts next?</p>
-<section id="board"></section><section id="sim"></section><section id="money"></section><section id="letter"></section><section id="will"></section><section id="audit"></section>
+<header><div><h1>Unstuck</h1><p class="muted">Estate of Margaret Ellison, Los Angeles County</p></div><button id="reset">Reset demo</button></header>
+<p class="muted">Browser demo with a fictional estate. Data stays in this browser.</p>
+<nav aria-label="Sections"><a href="#board">Board</a><a href="#sim">Simulator</a><a href="#money">Assets</a><a href="#filings">Filings</a><a href="#letter">Letters</a><a href="#will">Will</a><a href="#brief">Brief</a><a href="#audit">Audit</a></nav>
+<section id="board"></section><section id="sim" hidden></section><section id="money" hidden></section><section id="filings" hidden></section><section id="letter" hidden></section><section id="will" hidden></section><section id="brief" hidden></section><section id="audit" hidden></section>
 <p><a href="features.html">Features and how to verify them</a></p><p class="muted">Demo software. Not legal advice.</p>
 </main><script src="engine.js"></script><script src="app.js"></script></body></html>
