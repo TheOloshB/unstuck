@@ -18,19 +18,25 @@ let st;try{st=JSON.parse(localStorage.getItem('unstuck'));if(!st||st.v!==2||!st.
 let sim={id:'A',days:0},draftWill=null;
 const save=()=>{try{localStorage.setItem('unstuck',JSON.stringify(st))}catch{}};
 const log=(action)=>st.audit.unshift({time:new Date().toISOString(),action});
-function commit(action){log(action);save();render()}
+let timer;
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(timer);timer=setTimeout(()=>t.classList.remove('show'),2500)}
+function commit(action){log(action);save();render();toast(action)}
+function timeline(r){const start=Date.parse(st.asOf)/864e5,end=Math.max(start+1,...r.rows.map(t=>t.finish));
+return'<h3>Timeline</h3><p><small>Select an open task to test a delay.</small></p>'+r.rows.map(t=>{const from=Math.max(start,...t.deps.map(d=>r.rows.find(x=>x.id===d).finish)),left=t.id==='D'?0:Math.max(0,(from-start)/(end-start)*100),width=Math.max(1,(t.finish-start)/(end-start)*100-left);
+return`<button class="row" data-pick="${t.id}" ${t.done||t.id==='D'?'disabled':''}><span>${esc(t.name)}</span><span class="track"><i class="${t.done?'done':r.path.includes(t.id)?'crit':''}" style="margin-left:${left}%;width:${t.done?1:width}%"></i></span><small>${new Date(t.finish*864e5).toISOString().slice(0,10)}</small></button>`}).join('')+'<p><small>Dark bars are on the critical path.</small></p>'}
 
 function board(){const r=E(st),b=r.blocker,late=b&&b.spare<0;
-$('board').innerHTML=(b?`<h2>Waiting on ${esc(b.lane)}: ${esc(b.name)}</h2><p><span class="tag ${late?'late':b.spare<7?'wait':'ok'}">${late?`${-b.spare} day(s) late`:`${b.spare} day(s) to spare`}</span></p><button class="primary" data-done="${b.id}">Mark "${esc(b.name)}" complete</button>`
+const count=r.rows.filter(t=>t.done).length;
+$('board').innerHTML=`<p><label>${count} of ${r.rows.length} steps complete<br><progress max="${r.rows.length}" value="${count}"></progress></label></p>`+(b?`<h2>Waiting on ${esc(b.lane)}: ${esc(b.name)}</h2><p><span class="tag ${late?'late':b.spare<7?'wait':'ok'}">${late?`${-b.spare} day(s) late`:`${b.spare} day(s) to spare`}</span></p><button class="primary" data-done="${b.id}">Mark "${esc(b.name)}" complete</button>`
 :`<h2>${st.done.H?'Estate distributed':'Waiting for the legal creditor period to end'}</h2>`)+
 `<div class="grid"><p>Projected distribution<br><span class="big">${r.distribution}</span></p><p>Inventory due (8800)<br><span class="big">${r.deadlines.inventory}</span></p><p>Creditor period ends (9100)<br><span class="big">${r.deadlines.creditor}</span></p><p>Final petition due (12200)<br><span class="big">${r.deadlines.petition}</span></p></div>
 <small>Verify with counsel and the local court. Durations are estimates.</small><p>Critical path: ${r.path.map(i=>esc(r.rows.find(t=>t.id===i).name)).join(' → ')}${r.path.includes('D')?'. A legal waiting period controls the end date.':''}</p>
 <label>As of <input type="date" id="asof" value="${st.asOf}"></label><div class="grid">`+
-['Court','Law firm','Banks','Family'].map(l=>`<div><h3>${l}</h3>${r.rows.filter(t=>t.lane===l).map(t=>{const waits=t.deps.filter(d=>!r.rows.find(x=>x.id===d).done);return`<p><b>${esc(t.name)}</b><br><small>${t.done?'Done':t.id==='D'?'Legal waiting period':waits.length?'Waiting for '+waits.map(d=>esc(r.rows.find(x=>x.id===d).name)).join(', '):'Ready'} · ${t.done?'':'finishes '}${new Date(t.finish*864e5).toISOString().slice(0,10)}</small><br>${st.done[t.id]?`<button data-reopen="${t.id}">Reopen</button>`:t.actionable?`<button data-done="${t.id}">Complete</button>`:''}</p>`}).join('')}</div>`).join('')+'</div>'}
+['Court','Law firm','Banks','Family'].map(l=>`<div><h3>${l}</h3>${r.rows.filter(t=>t.lane===l).map(t=>{const waits=t.deps.filter(d=>!r.rows.find(x=>x.id===d).done);return`<p><b>${esc(t.name)}</b><br><small>${t.done?'Done':t.id==='D'?'Legal waiting period':waits.length?'Waiting for '+waits.map(d=>esc(r.rows.find(x=>x.id===d).name)).join(', '):'Ready'} · ${t.done?'':'finishes '}${new Date(t.finish*864e5).toISOString().slice(0,10)}</small><br>${st.done[t.id]?`<button data-reopen="${t.id}">Reopen</button>`:t.actionable?`<button data-done="${t.id}">Complete</button>`:''}</p>`}).join('')}</div>`).join('')+'</div>'+timeline(r)}
 
 function simulator(){const before=E(st),after=E({...st,delays:{...st.delays,[sim.id]:(st.delays[sim.id]||0)+sim.days}});
 const warn=[['Inventory',after.inventoryFinish,after.deadlines.inventory],['Final petition',new Date(after.rows.find(t=>t.id==='F').finish*864e5).toISOString().slice(0,10),after.deadlines.petition]].filter(([,f,d])=>f>d);
-$('sim').innerHTML=`<h2>Delay simulator</h2><label>Task <select id="simtask">${before.rows.filter(t=>t.id!=='D'&&!t.done).map(t=>`<option value="${t.id}" ${t.id===sim.id?'selected':''}>${esc(t.lane+': '+t.name)}</option>`).join('')}</select></label> <label>Delay days <input type="number" id="simdays" min="0" max="60" value="${sim.days}"></label>
+$('sim').innerHTML=`<h2>Delay simulator</h2><label>Task <select id="simtask">${before.rows.filter(t=>t.id!=='D'&&!t.done).map(t=>`<option value="${t.id}" ${t.id===sim.id?'selected':''}>${esc(t.lane+': '+t.name)}</option>`).join('')}</select></label> <label>Delay days <input type="range" id="simdays" min="0" max="60" value="${sim.days}"> <output>${sim.days}</output></label> <span>${[7,14,30].map(n=>`<button data-days="${n}">+${n} days</button>`).join(' ')}</span>
 <table><tr><th></th><th>Before</th><th>After</th></tr><tr><td>Inventory finishes</td><td>${before.inventoryFinish}</td><td>${after.inventoryFinish}</td></tr><tr><td>Distribution</td><td>${before.distribution}</td><td>${after.distribution}</td></tr></table>
 ${warn.map(([n,f,d])=>`<p class="late tag">Warning: ${n} would finish ${f}, after its ${d} deadline</p>`).join('')}
 <p><button id="apply" ${sim.days?'':'disabled'}>Apply delay</button> <button id="discard">Discard</button> <button id="clear">Clear saved delays</button></p>`}
@@ -65,7 +71,9 @@ addEventListener('hashchange',()=>{tab();scrollTo(0,0)});
 function render(){board();simulator();money();filings();letter();will();brief();$('audit').innerHTML=`<h2>Audit list</h2><small>Browser demo: not tamper-proof.</small>${st.audit.length?`<table>${st.audit.slice(0,20).map(a=>`<tr><td>${esc(a.time)}</td><td>${esc(a.action)}</td></tr>`).join('')}</table>`:'<p>Nothing recorded yet.</p>'}`}
 
 document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset,l=st.mail[kind];
-if(d.done){st.done[d.done]=st.asOf;sim={id:'A',days:0};const n=analyse(st).rows.find(x=>!x.done&&x.id!=='D');if(st.done[sim.id]&&n)sim.id=n.id;commit('Completed task '+d.done)}
+if(d.pick){sim={id:d.pick,days:0};render();location.hash='sim'}
+else if(d.days){sim.days=+d.days;simulator()}
+else if(d.done){st.done[d.done]=st.asOf;sim={id:'A',days:0};const n=analyse(st).rows.find(x=>!x.done&&x.id!=='D');if(st.done[sim.id]&&n)sim.id=n.id;commit('Completed task '+d.done)}
 else if(d.reopen){const drop=id=>{delete st.done[id];analyse(st).rows.filter(x=>x.deps.includes(id)).forEach(x=>drop(x.id))};drop(d.reopen);commit('Reopened task '+d.reopen+' and tasks that depend on it')}
 else if(t.id==='apply'){st.delays[sim.id]=(st.delays[sim.id]||0)+sim.days;const a=`Applied ${sim.days} day delay to task ${sim.id}`;sim.days=0;commit(a)}
 else if(t.id==='discard'){sim.days=0;render()}
@@ -90,4 +98,5 @@ else if(d.asset!==undefined){const a=st.assets[d.asset],v=Math.max(0,+t.value||0
 else if(d.w){const[k,i,f]=d.w.split('.');draftWill[k][i][f]=f==='name'?t.value:+t.value}
 else if(t.id==='wexec'&&draftWill.executor)draftWill.executor.name=t.value});
 render();
+document.addEventListener('input',e=>{if(e.target.id==='simdays'){sim.days=+e.target.value;simulator();$('simdays').focus()}});
 tab();

@@ -55,8 +55,8 @@ Show the code section and "Verify with counsel and the local court".
 - Integer cents, largest-remainder rounding, timezone-safe dates, month-end clamping.
 
 ## Screens (linkable tabs)
-1. Board: blocker sentence, days to spare, the only primary button, four key dates, critical path, as-of date, four lanes with "Waiting for" labels, complete and reopen.
-2. Simulator: any open task except D, 0-60 days, before and after dates, deadline warnings, apply, discard, clear.
+1. Board: blocker sentence, days to spare, the only primary button, four key dates, critical path, as-of date, four lanes with "Waiting for" labels, complete and reopen, a progress bar and a clickable timeline that opens the simulator for that task.
+2. Simulator: any open task except D, a 0-60 day slider with +7, +14 and +30 buttons, live before and after dates, deadline warnings, apply, discard, clear.
 3. Assets: editable asset values, live shares, "Why this amount?" for each residue beneficiary.
 4. Filings: DE-111, DE-121, DE-140, DE-150, DE-157, DE-160 with purpose, status, owner and date. A register only, no e-filing.
 5. Letters: bank request, appraiser follow-up, court cover letter, family update. Needs attorney review, then Approved, then Logged. Saving makes a new version and returns it to review. Copy and .txt download.
@@ -66,6 +66,8 @@ Show the code section and "Verify with counsel and the local court".
 
 ## Design
 Calm and plain. Background #F7F4ED, surface #FFFFFF, ink #1C2321, muted #5C645F, border #DDD8CC, primary #1F5C46. Newsreader for titles and key figures, Inter elsewhere. 12px cards, 8px controls, 44px targets, visible focus, tabular numerals, text alongside status color. No emoji, gradients or dead buttons. No sideways page scroll at 375, 768 or 1440px.
+
+Show a short confirmation message after each saved action and respect reduced motion.
 
 ## Required tests
 - Inventory and creditor deadlines 2027-01-14; final petition 2027-09-14.
