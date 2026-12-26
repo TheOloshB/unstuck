@@ -1,0 +1,19 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Unstuck</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Newsreader:wght@500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F7F4ED;color:#1C2321;font:16px/1.5 Inter,sans-serif}main{max-width:1200px;margin:auto;padding:16px}
+h1,h2,.big{font-family:Newsreader,serif;font-weight:500}h1{font-size:40px;margin:8px 0}h2{font-size:28px;margin:0 0 8px}.big{font-size:28px}
+section{background:#fff;border:1px solid #DDD8CC;border-radius:12px;padding:16px;margin:16px 0;overflow-x:auto}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+button,input,select,textarea{font:inherit;min-height:44px;border:1px solid #5C645F;border-radius:8px;padding:8px 12px;background:#fff;color:inherit;box-sizing:border-box;max-width:100%}
+button{cursor:pointer}button:hover{background:#E4F0EA}button:disabled{opacity:.5;cursor:default}.primary{background:#1F5C46;color:#fff}.primary:hover{background:#174534}
+:focus-visible{outline:3px solid #1F5C46;outline-offset:2px}textarea{width:100%;min-height:150px}
+table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:8px;border-bottom:1px solid #DDD8CC;font-variant-numeric:tabular-nums}
+.late{color:#A3292B;background:#FBE9E7}.wait{color:#8A5300;background:#FBEFD5}.ok{color:#1F5C46;background:#E4F0EA}.tag{display:inline-block;padding:2px 8px;border-radius:8px}
+small,.muted{color:#5C645F}
+</style></head><body><main>
+<p class="muted">Browser demo with a fictional estate. Data stays in this browser. <button id="reset">Reset demo</button></p>
+<h1>Unstuck</h1><p>Estate of Margaret Ellison, Los Angeles County. What is holding it up, and who acts next?</p>
+<section id="board"></section><section id="sim"></section><section id="money"></section><section id="letter"></section><section id="will"></section><section id="audit"></section>
+<p><a href="features.html">Features and how to verify them</a></p><p class="muted">Demo software. Not legal advice.</p>
+</main><script src="engine.js"></script><script src="app.js"></script></body></html>
