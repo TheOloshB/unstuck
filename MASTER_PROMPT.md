@@ -9,8 +9,8 @@ An estate stalls because work depends on separate organizations. The court needs
 
 ## Rules
 - Never claim what you did not check. Never weaken a test or hard-code a result.
-- No external AI, database or API keys. Label generated text "Rules-based".
-- Label the app a browser demo and make no server-security claims.
+- No external AI. Label generated text "Rules-based".
+- Without server settings the app runs as a browser demo. Claim only what was verified.
 - Never say a letter was sent. Footer: "Demo software. Not legal advice."
 
 ## Architecture
@@ -18,6 +18,12 @@ An estate stalls because work depends on separate organizations. The court needs
 - State is versioned and validated in localStorage, with "Reset demo".
 - Escape all user content before putting it in HTML.
 - Tests in test.js, run with `node --test test.js`.
+
+## Backend
+- api/state.js is a Vercel function that reads and writes Supabase with a secret key held only on the server.
+- Each visitor gets a workspace in a signed, HttpOnly, Secure, SameSite=Lax cookie. Check origin and validate data on writes.
+- supabase/schema.sql creates unstuck_state and an append-only unstuck_audit, with row level security and no browser policies.
+- If storage is unavailable, the app keeps data in localStorage and says so.
 
 ## Demo estate (fictional)
 Margaret Ellison, Los Angeles County. Letters issued 2026-09-14. Creditor notice mailed 2026-10-01. Editable "as of" date, default 2026-12-26. Executor Daniel Ellison. Attorney Priya Raman.
@@ -86,4 +92,4 @@ Public GitHub repo. Push main, then publish public/ to the gh-pages branch:
 Check the bank +7 case on the live site.
 
 ## Limitations and roadmap
-Not built: AI, real identity and roles, server storage, tamper-proof audit, adding or deleting assets and debts, admin, pricing, e-filing, bank or court connections.
+Not built: AI, real identity and roles, server-enforced audit of who acted, adding or deleting assets and debts, admin, pricing, e-filing, bank or court connections.

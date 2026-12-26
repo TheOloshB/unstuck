@@ -16,7 +16,13 @@ gifts:[{name:'Clara Voss',value:25000}],shares:[{name:'Daniel Ellison',pct:50},{
 mail:newMail(),willApproved:false,audit:[]});
 let st;try{st=JSON.parse(localStorage.getItem('unstuck'));if(!st||st.v!==2||!st.mail||!Array.isArray(st.assets)||!Array.isArray(st.audit))throw 0}catch{st=fresh()}
 let sim={id:'A',days:0},draftWill=null;
-const save=()=>{try{localStorage.setItem('unstuck',JSON.stringify(st))}catch{}};
+let server=false,queue=Promise.resolve();
+const mode=m=>{const el=$('mode');if(el)el.textContent=m};
+const push=()=>{const body=JSON.stringify({state:{...st,audit:st.audit.slice(0,200)}});mode('Saving...');
+queue=queue.then(()=>fetch('/api/state',{method:'PUT',headers:{'Content-Type':'application/json'},body})).then(r=>{if(!r.ok)throw 0;mode('Saved to server')}).catch(()=>mode('Server save failed. Kept in this browser.'))};
+const save=()=>{try{localStorage.setItem('unstuck',JSON.stringify(st))}catch{}if(server)push()};
+async function connect(){try{const r=await fetch('/api/state');if(!r.ok)throw 0;const d=await r.json();server=true;
+if(d.state){st=d.state;try{localStorage.setItem('unstuck',JSON.stringify(st))}catch{}render()}else push();mode('Saved to server')}catch{mode('Saved in this browser only')}}
 const log=(action)=>st.audit.unshift({time:new Date().toISOString(),action});
 let timer;
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(timer);timer=setTimeout(()=>t.classList.remove('show'),2500)}
@@ -100,3 +106,4 @@ else if(t.id==='wexec'&&draftWill.executor)draftWill.executor.name=t.value});
 render();
 document.addEventListener('input',e=>{if(e.target.id==='simdays'){sim.days=+e.target.value;simulator();$('simdays').focus()}});
 tab();
+connect();
